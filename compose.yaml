@@ -1,0 +1,35 @@
+# Opaldeck Docker Compose configuration.
+# See README.md for setup, network options and optional GPU acceleration.
+name: opaldeck
+
+services:
+  opaldeck:
+    image: ghcr.io/vladoportos/opaldeck:0.1.0
+    user: "10001:10001"
+    restart: unless-stopped
+    stop_grace_period: 60s
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    ports:
+      - "127.0.0.1:8765:8765"
+    volumes:
+      - type: volume
+        source: appdata
+        target: /appdata
+      - type: bind
+        source: "${OPALDECK_MEDIA:?Set OPALDECK_MEDIA to an existing media folder}"
+        target: /media
+        read_only: true
+        bind:
+          create_host_path: false
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  appdata:
+    name: opaldeck-appdata
