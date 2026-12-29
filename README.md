@@ -20,7 +20,7 @@ The apps need a reachable Opaldeck server and a viewer account. You supply the m
 
 ## Run the server
 
-**Publication in progress.** Check [Releases](https://github.com/VladoPortos/opaldeck-releases/releases) for the Docker archive and registry status before starting.
+**Public beta 0.1.0** · [Container registry](https://github.com/VladoPortos/opaldeck-releases/pkgs/container/opaldeck) · [Download an offline archive and checksums](https://github.com/VladoPortos/opaldeck-releases/releases/tag/v0.1.0)
 
 Install [Docker Engine](https://docs.docker.com/engine/install/) and the [Compose plugin](https://docs.docker.com/compose/install/linux/). On a Linux x86-64 host, save [compose.yaml](compose.yaml) in a new directory. Run the following commands there. Replace `/srv/media` with an **existing absolute path** to your media.
 
