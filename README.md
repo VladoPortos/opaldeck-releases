@@ -1,41 +1,88 @@
-# Opaldeck releases
+# Opaldeck
 
-Official Docker image releases and install guide for Opaldeck, a fast, local-first media server for films, TV shows, music and audiobooks.
+Stream your own films, TV shows, music and audiobooks. One Docker container runs the server and the web player. Each household profile keeps its own progress. The server and all players are free, with no advertising or subscriptions.
 
-This public repository contains container release documentation, Compose templates, and third-party open-source license notices only. The Opaldeck application source is maintained in a separate private repository.
+**[Download a build](https://github.com/VladoPortos/opaldeck-releases/releases) · [Read the guide](https://opaldeck.com/docs/) · [Join the beta](https://opaldeck.com/#beta)**
 
-## Container image
+## Choose a player
 
-- Registry: `ghcr.io/vladoportos/opaldeck`
-- Architecture: Linux `amd64` (`x86_64`)
-- Runtime: non-root user (`10001:10001`), persistent `/appdata` volume, read-only `/media` mounts, built-in web interface and optional Tailscale helper
+| Platform | What to use |
+| --- | --- |
+| Server and browser | Linux x86-64 Docker image. Start below, then open the web player. No desktop or mobile app is required. |
+| Windows | Extract the Windows x64 ZIP and open `Opaldeck.exe`. The portable beta is unsigned. Windows may show a warning. |
+| macOS | Look for the signed Mac download under Releases or request a TestFlight invitation. |
+| Android | Look for the signed APK under Releases. Use the beta form for Google Play testing. |
+| iPhone and iPad | Request a TestFlight invitation through the beta form. |
 
-ARM64 builds and an optional Vulkan (`libplacebo`) image variant are planned for later releases.
+Only the files listed under **Assets** on a release are available for direct installation. Check the SHA-256 digest before installing. The automatically generated GitHub source archives contain this distribution repository. They do not contain the applications.
 
-## Quick start
+The apps need a reachable Opaldeck server and a viewer account. You supply the media. Use files you have permission to play. See [app setup](https://opaldeck.com/docs/mobile-apps/) and [app privacy](https://opaldeck.com/app-privacy/).
 
-1. Install [Docker Engine](https://docs.docker.com/engine/install/) and the [Compose plugin](https://docs.docker.com/compose/install/linux/).
-2. Download [compose.yaml](compose.yaml).
-3. Create a `.env` file beside `compose.yaml`:
+## Run the server
 
-   ```sh
-   OPALDECK_MEDIA=/srv/media
-   ```
+**Publication in progress.** Check [Releases](https://github.com/VladoPortos/opaldeck-releases/releases) for the Docker archive and registry status before starting.
 
-4. Give UID `10001` read access to files under `OPALDECK_MEDIA` and search access to their parent folders.
-5. Start the container:
+Install [Docker Engine](https://docs.docker.com/engine/install/) and the [Compose plugin](https://docs.docker.com/compose/install/linux/). On a Linux x86-64 host, save [compose.yaml](compose.yaml) in a new directory. Run the following commands there. Replace `/srv/media` with an **existing absolute path** to your media.
 
-   ```sh
-   docker compose up -d
-   docker compose logs opaldeck
-   ```
+```sh
+printf 'OPALDECK_MEDIA=/srv/media\n' > .env
+docker compose config --quiet
+docker compose up -d
+docker compose logs --tail=80 opaldeck
+```
 
-6. Read the one-time setup code in the container log.
-7. Open `http://127.0.0.1:8765` on the Docker host, enter the setup code, and create the owner account.
+The template uses `ghcr.io/vladoportos/opaldeck:0.1.0`. To install from a downloaded image archive instead, run `docker load -i opaldeck-0.1.0-linux-amd64.docker.tar.gz` before starting Compose. The archive version must match the template.
 
-The example publishes port `8765` on `127.0.0.1` only.
-To allow access on a trusted home network, bind the port to the host's LAN address instead, or place Opaldeck behind an HTTPS reverse proxy or its built-in Tailscale integration.
-Do not forward the plain HTTP port through an internet router.
+1. Copy the newest one-time setup code from the log. It expires after ten minutes. Keep it private.
+2. On the Docker host, open [the web player](http://127.0.0.1:8765). For a headless server, use an SSH tunnel such as `ssh -L 8765:127.0.0.1:8765 user@your-server` and open that link on your computer.
+3. Choose **Claim this server** and create the owner account. Sign in and open the Admin profile.
+4. Open **Settings → Libraries → Add library**. Choose Movies, TV shows, Music or Audiobooks. Select the corresponding folder inside `/media`.
+5. Save the library. Wait for its first scan, then open a title and select **Play**. Set account and profile permissions under **Manage → Access**.
+
+## Storage and permissions
+
+| Host | Container | Access |
+| --- | --- | --- |
+| Docker volume `opaldeck-appdata` | `/appdata` | Read and write. Keep on local storage. Contains settings, accounts, database, artwork, cache, conversion files and private remote-access state. |
+| Folder specified by `OPALDECK_MEDIA` | `/media` | Read only. For example, `/srv/media/Films` appears as `/media/Films`. |
+
+The container runs as UID and GID `10001:10001`. Grant that user read access to the files and traversal access to their parent directories. Leave media ownership with the people who manage it. Keep app data separate from media. Allow space for temporary conversions.
+
+For media on several disks, keep the `appdata` volume and replace the single media bind in the service's `volumes` list with one entry per folder. This example mounts a film collection and a music collection.
+
+```yaml
+      - type: bind
+        source: /mnt/video/Films
+        target: /media/Films
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: /mnt/audio/Music
+        target: /media/Music
+        read_only: true
+        bind:
+          create_host_path: false
+```
+
+Check that every disk is mounted before starting the container. Run `docker compose config --quiet` and `docker compose up -d` again after changing the template. Add each library using its container path.
+
+## Connect another device
+
+The default port listens only on the Docker host. A phone's `127.0.0.1` points to the phone itself.
+
+For private HTTPS, enable MagicDNS and HTTPS in your Tailscale network. Open **Settings → Private remote access**, choose a unique name and turn it on. Authorize the new node. Connect the other device to the same tailnet and enter the displayed HTTPS address in the player. Opaldeck still requires its own sign-in. [Remote access guide](https://opaldeck.com/docs/remote-access/).
+
+On a trusted home network you can change the port mapping to `"192.168.1.20:8765:8765"`, using your host's LAN address. Recreate the service and connect to `http://192.168.1.20:8765`. Plain HTTP exposes sign-in details and media to that network. Prefer HTTPS. Never forward port 8765 directly to the internet.
+
+## Updates and backups
+
+1. Make a backup in **Settings → Backups** and download a copy. Keep it private. Back up your media separately.
+2. Stop the service and preserve a separate copy of the complete appdata volume with its matching image version. This also protects configuration, keys and Tailscale identity.
+3. Read the new release notes. Change the image tag in `compose.yaml`, then run `docker compose pull` and `docker compose up -d`.
+4. Check the logs, sign in and play a title before retiring the previous copy. An older image may need its matching appdata snapshot.
+
+Use `docker compose down` to stop and remove the container while retaining its volume. **Do not use `down -v` during an upgrade.** [Backup guide](https://opaldeck.com/docs/backups/).
 
 ## Optional GPU acceleration
 
@@ -76,6 +123,14 @@ Add these settings under the `opaldeck` service in `compose.yaml`:
     group_add:
       - "REPLACE_WITH_RENDER_GROUP_ID"
 ```
+
+## Help test Opaldeck
+
+We need feedback on real libraries, hardware and networks. [Join the beta](https://opaldeck.com/#beta) and tell us what you use. When reporting a problem, include the app and server versions, the device, the steps and what happened. Remove private titles, addresses, tokens and setup codes.
+
+We are keeping Opaldeck's own source private while we test playback and upgrades across the apps. We hope to open the source later. There is no set date. This repository distributes builds, installation files and third-party notices.
+
+[Support development on Ko-fi](https://ko-fi.com/vladoportos). Donations are optional and do not affect features or beta access.
 
 ## Third-party open-source software
 
