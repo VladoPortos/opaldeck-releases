@@ -1,0 +1,78 @@
+name: Verify Docker release integrity
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published release tag, for example v0.1.0
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.repository == 'VladoPortos/opaldeck-releases'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - name: Fetch and verify the archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          archive="opaldeck-${TAG#v}-linux-amd64.docker.tar.gz"
+          for file in "$archive" "$archive.sha256"; do
+            curl --fail --location --retry 3 --proto '=https' --proto-redir '=https' \
+              "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$file" -o "$file"
+          done
+          digest=$(sha256sum "$archive" | cut -d' ' -f1)
+          test "$(tr -d '\r' < "$archive.sha256")" = "$digest  $archive"
+          printf '## Docker release %s\n\nArchive SHA-256 `%s`\n\n' "$TAG" "$digest" >> "$GITHUB_STEP_SUMMARY"
+          docker load --input "$archive"
+      - name: Compare the image settings and package records without starting the server
+        shell: bash
+        run: |
+          set -euo pipefail
+          image="ghcr.io/vladoportos/opaldeck:${TAG#v}"
+          docker image inspect "$image" > image.json
+          cid=$(docker create --network none "$image")
+          trap 'docker rm "$cid" >/dev/null' EXIT
+          docker cp "$cid:/var/lib/dpkg/status" - | tar -xOf - > status
+          docker cp "$cid:/opt/opaldeck/licenses/debian-packages.tsv" - | tar -xOf - > packages.tsv
+          python3 - <<'PY'
+          import csv, json, os, re
+          from email.parser import Parser
+          from pathlib import Path
+
+          image, = json.loads(Path("image.json").read_bytes())
+          config = image["Config"]
+          labels = config["Labels"]
+          rev = labels["org.opencontainers.image.revision"]
+          if not re.fullmatch("[0-9a-f]{40}", rev):
+              raise SystemExit("Missing source revision")
+          checks = {
+              "Linux amd64": (image["Os"], image["Architecture"]) == ("linux", "amd64"),
+              "Release version": labels["org.opencontainers.image.version"] == os.environ["TAG"][1:],
+              "Non-root user": config["User"] == "10001:10001",
+              "Server entrypoint": config["Entrypoint"] == ["/opt/opaldeck/opaldeck"],
+              "Declared server port": set(config["ExposedPorts"]) == {"8765/tcp"},
+          }
+          installed = {}
+          for paragraph in Path("status").read_text().split("\n\n"):
+              package = Parser().parsestr(paragraph)
+              if package.get("Status") == "install ok installed":
+                  installed[package["Package"]] = package["Version"]
+          rows = list(csv.reader(Path("packages.tsv").read_text().splitlines(), delimiter="\t"))
+          listed = {name.split(":")[0]: v for name, v, source, sv in rows}
+          checks["Debian inventory"] = bool(installed) and len(rows) == len(listed) and installed == listed
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
+              print(f"Source revision `{rev}`\n\n{len(installed)} installed Debian packages.\n", file=out)
+              for label, ok in checks.items():
+                  print(f"- {label} — {'pass' if ok else 'fail'}", file=out)
+              print("\nThese checks cover archive consistency, image defaults and inventory accuracy. They do not assess vulnerabilities.", file=out)
+          if not all(checks.values()):
+              raise SystemExit("Release check failed. See the job summary.")
+          PY
