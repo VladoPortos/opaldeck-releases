@@ -2,7 +2,7 @@
 
 Stream your own films, TV shows, music and audiobooks. One Docker container runs the server and the web player. Each household profile keeps its own progress. The server and all players are free, with no advertising or subscriptions.
 
-**[Download a build](https://github.com/VladoPortos/opaldeck-releases/releases) · [Read the guide](https://opaldeck.com/docs/) · [Join the beta](https://opaldeck.com/#beta)**
+**[Download a build](https://github.com/VladoPortos/opaldeck-releases/releases) · [Read the guide](https://opaldeck.com/docs/) · [Watch the Android preview](https://www.youtube.com/watch?v=7TjiEhUOULI) · [Join the beta](https://opaldeck.com/#beta)**
 
 ## Choose a player
 
