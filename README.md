@@ -9,9 +9,9 @@ Stream your own films, TV shows, music and audiobooks. One Docker container runs
 | Platform | What to use |
 | --- | --- |
 | Server and browser | Linux x86-64 Docker image. Start below, then open the web player. No desktop or mobile app is required. |
-| Windows | Extract the Windows x64 ZIP and open `Opaldeck.exe`. The portable beta is unsigned. Windows may show a warning. |
-| macOS | Look for the signed Mac download under Releases or request a TestFlight invitation. |
-| Android | Look for the signed APK under Releases. Use the beta form for Google Play testing. |
+| Windows | [Portable x64 ZIP](https://github.com/VladoPortos/opaldeck-releases/releases/download/v0.1.0/Opaldeck-0.1.0-windows-x64.zip) · Extract both files and open `Opaldeck.exe`. This build is unsigned. Windows may show a warning. |
+| macOS | [Signed and notarized Mac ZIP](https://github.com/VladoPortos/opaldeck-releases/releases/download/v0.1.0/Opaldeck-1.0-46-macOS-universal.zip) · Apple silicon or Intel, macOS 26+. Unzip and drag the app to Applications. |
+| Android | [Signed APK](https://github.com/VladoPortos/opaldeck-releases/releases/download/v0.1.0/Opaldeck-1.0-12-android.apk) · Android 7.0+. The APK and Google Play builds use different signing certificates. Stay on one channel to keep your downloads. |
 | iPhone and iPad | Request a TestFlight invitation through the beta form. |
 
 Only the files listed under **Assets** on a release are available for direct installation. Check the SHA-256 digest before installing. The automatically generated GitHub source archives contain this distribution repository. They do not contain the applications.
