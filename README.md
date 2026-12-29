@@ -16,6 +16,8 @@ Stream your own films, TV shows, music and audiobooks. One Docker container runs
 
 Only the files listed under **Assets** on a release are available for direct installation. Check the SHA-256 digest before installing. The automatically generated GitHub source archives contain this distribution repository. They do not contain the applications.
 
+Read the [Docker 0.1.0 security report](security/v0.1.0.md) for the Vite advisory assessment, image and build inventories, and results for 340 package checksums.
+
 The apps need a reachable Opaldeck server and a viewer account. You supply the media. Use files you have permission to play. See [app setup](https://opaldeck.com/docs/mobile-apps/) and [app privacy](https://opaldeck.com/app-privacy/).
 
 ## Run the server
