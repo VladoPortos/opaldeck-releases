@@ -4,7 +4,7 @@ name: opaldeck
 
 services:
   opaldeck:
-    image: ghcr.io/vladoportos/opaldeck:0.1.0
+    image: ghcr.io/vladoportos/opaldeck:0.1.1
     user: "10001:10001"
     restart: unless-stopped
     stop_grace_period: 60s
