@@ -4,7 +4,13 @@ Stream your own films, TV shows, music and audiobooks. One Docker container runs
 
 **[Download a build](https://github.com/VladoPortos/opaldeck-releases/releases) · [Read the guide](https://opaldeck.com/docs/) · [Watch the Android preview](https://www.youtube.com/watch?v=7TjiEhUOULI) · [Join the beta](https://opaldeck.com/#beta)**
 
-## Episode controls in 0.1.1
+## Server 0.1.2
+
+Large grids of uncached covers load faster. The server also reuses end-credit matches and encodes each new seek preview once.
+Episode pictures stay available when a startup scan refreshes the same file.
+See the [measurements and update instructions](https://github.com/VladoPortos/opaldeck-releases/releases/tag/v0.1.2) for the results and limits.
+
+## Episode controls
 
 Tap or click the video to show the controls. **Previous episode** and **Next episode** appear beside the 10-second controls when a playable episode is available. You can jump to an episode you have already watched, even with autoplay off. The **Skip intro** button also has more room for its label.
 
@@ -20,13 +26,13 @@ Tap or click the video to show the controls. **Previous episode** and **Next epi
 
 Only the files listed under **Assets** on a release are available for direct installation. Check the SHA-256 digest before installing. The automatically generated GitHub source archives contain this distribution repository. They do not contain the applications.
 
-[Server 0.1.1 package report](https://github.com/VladoPortos/opaldeck-releases/releases/download/v0.1.1/opaldeck-0.1.1-security.md) · [Earlier Vite assessment](security/v0.1.0.md)
+[Server 0.1.2 package report](https://github.com/VladoPortos/opaldeck-releases/releases/download/v0.1.2/opaldeck-0.1.2-security.md) · [Earlier Vite assessment](security/v0.1.0.md)
 
 The apps need a reachable Opaldeck server and a viewer account. You supply the media. Use files you have permission to play. See [app setup](https://opaldeck.com/docs/mobile-apps/) and [app privacy](https://opaldeck.com/app-privacy/).
 
 ## Run the server
 
-**Release 0.1.1** · [Container registry](https://github.com/VladoPortos/opaldeck-releases/pkgs/container/opaldeck) · [Download an offline archive and checksums](https://github.com/VladoPortos/opaldeck-releases/releases/tag/v0.1.1)
+**Release 0.1.2** · [Container registry](https://github.com/VladoPortos/opaldeck-releases/pkgs/container/opaldeck) · [Download an offline archive and checksums](https://github.com/VladoPortos/opaldeck-releases/releases/tag/v0.1.2)
 
 Install [Docker Engine](https://docs.docker.com/engine/install/) and the [Compose plugin](https://docs.docker.com/compose/install/linux/). On a Linux x86-64 host, save [compose.yaml](compose.yaml) in a new directory. Run the following commands there. Replace `/srv/media` with an **existing absolute path** to your media.
 
@@ -37,7 +43,7 @@ docker compose up -d
 docker compose logs --tail=80 opaldeck
 ```
 
-The template uses `ghcr.io/vladoportos/opaldeck:0.1.1`. To install from a downloaded image archive instead, run `docker load -i opaldeck-0.1.1-linux-amd64.docker.tar.gz` before starting Compose. The archive version must match the template.
+The template uses `ghcr.io/vladoportos/opaldeck:0.1.2`. To install from a downloaded image archive instead, run `docker load -i opaldeck-0.1.2-linux-amd64.docker.tar.gz` before starting Compose. The archive version must match the template.
 
 1. Copy the newest one-time setup code from the log. It expires after ten minutes. Keep it private.
 2. On the Docker host, open [the web player](http://127.0.0.1:8765). For a headless server, use an SSH tunnel such as `ssh -L 8765:127.0.0.1:8765 user@your-server` and open that link on your computer.
